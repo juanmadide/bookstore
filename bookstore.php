@@ -42,3 +42,27 @@ function bookstore_register_book_post_type() {
 
 	register_post_type( 'book', $args );
 }
+
+add_action( 'init', 'bookstore_register_genre_taxonomy' );
+
+/**
+ * Registers the Genre taxonomy for books.
+ */
+function bookstore_register_genre_taxonomy() {
+	$labels = array(
+		'name'          => _x( 'Genres', 'Taxonomy general name', 'bookstore' ),
+		'singular_name' => _x( 'Genre', 'Taxonomy singular name', 'bookstore' ),
+		'add_new_item'  => __( 'Add New Genre', 'bookstore' ),
+		'all_items'     => __( 'All Genres', 'bookstore' ),
+	);
+
+	$args = array(
+		'labels'            => $labels,
+		'hierarchical'      => true,
+		'show_in_rest'      => true,
+		'show_admin_column' => true,
+		'rewrite'           => array( 'slug' => 'genre' ),
+	);
+
+	register_taxonomy( 'genre', 'book', $args );
+}
