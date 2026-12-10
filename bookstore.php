@@ -66,3 +66,25 @@ function bookstore_register_genre_taxonomy() {
 
 	register_taxonomy( 'genre', 'book', $args );
 }
+
+add_action( 'init', 'bookstore_register_isbn_meta' );
+
+/**
+ * Registers the ISBN post meta for books and exposes it in the REST API.
+ */
+function bookstore_register_isbn_meta() {
+	register_post_meta(
+		'book',
+		'isbn',
+		array(
+			'type'              => 'string',
+			'description'       => __( 'International Standard Book Number.', 'bookstore' ),
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback'     => function () {
+				return current_user_can( 'edit_posts' );
+			},
+		)
+	);
+}
