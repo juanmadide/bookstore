@@ -15,3 +15,30 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+add_action( 'init', 'bookstore_register_book_post_type' );
+
+/**
+ * Registers the Book custom post type.
+ */
+function bookstore_register_book_post_type() {
+	$labels = array(
+		'name'          => _x( 'Books', 'Post type general name', 'bookstore' ),
+		'singular_name' => _x( 'Book', 'Post type singular name', 'bookstore' ),
+		'add_new_item'  => __( 'Add New Book', 'bookstore' ),
+		'edit_item'     => __( 'Edit Book', 'bookstore' ),
+		'all_items'     => __( 'All Books', 'bookstore' ),
+	);
+
+	$args = array(
+		'labels'       => $labels,
+		'public'       => true,
+		'has_archive'  => true,
+		'show_in_rest' => true,
+		'menu_icon'    => 'dashicons-book',
+		'rewrite'      => array( 'slug' => 'books' ),
+		'supports'     => array( 'title', 'editor', 'author', 'thumbnail', 'excerpt', 'custom-fields' ),
+	);
+
+	register_post_type( 'book', $args );
+}
