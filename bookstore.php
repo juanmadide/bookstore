@@ -66,3 +66,51 @@ function bookstore_register_genre_taxonomy() {
 
 	register_taxonomy( 'genre', 'book', $args );
 }
+
+add_action( 'init', 'bookstore_register_isbn_meta' );
+
+/**
+ * Registers the ISBN post meta for books and exposes it in the REST API.
+ */
+function bookstore_register_isbn_meta() {
+	register_post_meta(
+		'book',
+		'isbn',
+		array(
+			'type'              => 'string',
+			'description'       => __( 'International Standard Book Number.', 'bookstore' ),
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback'     => function () {
+				return current_user_can( 'edit_posts' );
+			},
+		)
+	);
+}
+
+add_filter( 'the_content', 'bookstore_display_isbn' );
+
+/**
+ * Appends the ISBN below the content of single book pages.
+ *
+ * @param string $content The post content.
+ * @return string The content with the ISBN appended.
+ */
+function bookstore_display_isbn( $content ) {
+	if ( ! is_singular( 'book' ) || ! in_the_loop() || ! is_main_query() ) {
+		return $content;
+	}
+
+	$isbn = get_post_meta( get_the_ID(), 'isbn', true );
+
+	if ( '' === $isbn ) {
+		return $content;
+	}
+
+	return $content . sprintf(
+		'<p class="bookstore-isbn"><strong>%s</strong> %s</p>',
+		esc_html__( 'ISBN:', 'bookstore' ),
+		esc_html( $isbn )
+	);
+}
